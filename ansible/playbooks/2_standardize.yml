@@ -1,0 +1,35 @@
+---
+- name: Scenario 2 - Apply Standard Configuration
+  hosts: network_devices
+  gather_facts: false
+
+  tasks:
+    - name: Set login Warning Banner
+      cisco.ios.ios_banner:
+        banner: motd
+        text: |
+          #################################################
+          #         WARNING: AUTHORIZED ACCESS ONLY       #
+          #   All activity on this device is monitored.   #
+          #       Disconnect IMMEDIATELY if unsure!       #
+          #################################################
+        state: present
+      notify: save_config
+
+    - name: Encrypt Clear-text Passwords
+      cisco.ios.ios_config:
+        lines:
+          - service password-encryption
+      notify: save_config
+
+    - name: Configure DNS Server
+      cisco.ios.ios_config:
+        lines:
+          - ip name-server 192.168.10.10
+          - ip domain-lookup
+      notify: save_config
+
+  handlers:
+    - name: save_config
+      cisco.ios.ios_config:
+        save_when: always   
